@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShambaLink — AgriTech & Traceability MVP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              50: '#f2f9f5',
+              100: '#e1f2e8',
+              700: '#1b6140',
+              800: '#144c32',
+              900: '#0d3321',
+              950: '#071d13'
+            },
+            harvest: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#f59e0b',
+              600: '#d97706'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes scanSweep {
+      0%, 100% { top: 8%; }
+      50% { top: 86%; }
+    }
+    .scan-beam {
+      animation: scanSweep 1.6s ease-in-out infinite;
+    }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-stone-100 text-stone-900 min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Global County Bar -->
+  <header class="no-print bg-forest-950 text-white sticky top-0 z-30 border-b border-forest-800/80 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-harvest-500 text-stone-950 font-extrabold flex items-center justify-center text-lg shadow">
+          SL
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold tracking-tight text-base sm:text-lg">ShambaLink</span>
+            <span id="dbStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-forest-800 text-emerald-300 font-medium">
+              MVP Demo · Firestore Ready
+            </span>
+          </div>
+          <p class="text-xs text-stone-300 hidden sm:block">Crop Diagnostics · Agro-Dealers · Harvest Traceability · USSD</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <label for="globalCountySelect" class="text-xs text-stone-300 hidden md:inline">Region:</label>
+        <select id="globalCountySelect" onchange="handleCountyChange(this.value)"
+          class="bg-forest-900 text-white text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg border border-forest-700 focus:outline-none focus:ring-2 focus:ring-harvest-500">
+          <option value="All Counties">All Counties</option>
+          <option value="Kisii">Kisii</option>
+          <option value="Nakuru">Nakuru</option>
+          <option value="Kiambu">Kiambu</option>
+          <option value="Meru">Meru</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Module Tabs -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 flex gap-2 overflow-x-auto" aria-label="Primary Modules">
+      <button onclick="switchTab('diagnostics')" data-tab="diagnostics"
+        class="nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-harvest-500 text-stone-950">
+        1. AI Crop Diagnostics
+      </button>
+      <button onclick="switchTab('dealers')" data-tab="dealers"
+        class="nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-stone-300 hover:bg-forest-800 hover:text-white">
+        2. Certified Agro-Dealers
+      </button>
+      <button onclick="switchTab('traceability')" data-tab="traceability"
+        class="nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-stone-300 hover:bg-forest-800 hover:text-white">
+        3. Harvest & QR Traceability
+      </button>
+      <button onclick="switchTab('ussd')" data-tab="ussd"
+        class="nav-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-stone-300 hover:bg-forest-800 hover:text-white">
+        4. *384*88# USSD & KCJF Impact
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- MODULE 1: AI CROP DIAGNOSTICS -->
+    <section id="tab-diagnostics" class="tab-panel space-y-6">
+      <div class="bg-white rounded-2xl border border-stone-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-stone-100">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-forest-100 text-forest-800 mb-1">
+              Computer Vision Prototype
+            </span>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-forest-900">AI Crop Pest & Disease Diagnostics</h1>
+            <p class="text-sm text-stone-600 mt-0.5">
+              Select a sample crop scan or upload a leaf/fruit photo for instant diagnosis and treatment guidance.
+            </p>
+          </div>
+
+          <!-- Language Toggle -->
+          <div class="flex items-center gap-1.5 bg-stone-100 p-1 rounded-xl self-start">
+            <button id="langEnBtn" onclick="setLanguage('en')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-forest-900 text-white">
+              English
+            </button>
+            <button id="langSwBtn" onclick="setLanguage('sw')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-700 hover:bg-white">
+              Kiswahili
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-5">
+          <!-- Left: Scanner & Sample Selector -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="relative rounded-2xl bg-forest-950 border border-forest-800 h-56 flex flex-col items-center justify-center overflow-hidden p-4">
+              <div id="scannerVisual" class="flex items-center justify-center"></div>
+              <div id="scanBeam" class="scan-beam hidden absolute left-3 right-3 h-1 bg-harvest-500/90 shadow-[0_0_12px_#f59e0b] rounded-full"></div>
+              <span id="scanStatusText" class="mt-3 text-xs font-mono text-emerald-300">Ready to inspect crop sample</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Sample Crop Scans</span>
+              <label class="cursor-pointer text-xs font-semibold text-forest-700 hover:underline">
+                Upload Photo
+                <input type="file" accept="image/*" onchange="handleCustomPhotoUpload(event)" class="hidden" />
+              </label>
+            </div>
+
+            <div id="sampleCropsGrid" class="grid grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <!-- Right: Diagnosis & Treatment Advice -->
+          <div class="lg:col-span-7 flex flex-col justify-between bg-stone-50 rounded-2xl border border-stone-200 p-5 space-y-4">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="diagCropBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-harvest-100 text-harvest-600"></span>
+                <span id="diagConfidence" class="text-xs font-mono font-semibold text-forest-800"></span>
+              </div>
+
+              <h2 id="diagTitle" class="text-xl font-bold text-stone-900"></h2>
+              <p id="diagSummary" class="text-sm text-stone-700 leading-relaxed"></p>
+
+              <!-- Treatment Mode Toggle -->
+              <div class="pt-2">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Recommended Action:</span>
+                  <button id="modeOrganicBtn" onclick="setTreatmentMode('organic')" class="px-3 py-1 rounded-lg text-xs font-bold bg-forest-700 text-white">
+                    Organic / Cultural
+                  </button>
+                  <button id="modeChemicalBtn" onclick="setTreatmentMode('chemical')" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-stone-700 border border-stone-200">
+                    Agro-Input Treatment
+                  </button>
+                </div>
+                <div id="diagAdviceBox" class="p-4 rounded-xl bg-white border border-stone-200 text-sm text-stone-800 leading-relaxed"></div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-stone-200 flex flex-wrap items-center justify-between gap-3">
+              <span class="text-xs text-stone-500">Need verified inputs? Check approved stockists near you.</span>
+              <button onclick="goToRecommendedDealer()" class="px-4 py-2 rounded-xl bg-harvest-500 hover:bg-harvest-600 text-stone-950 font-bold text-xs sm:text-sm transition">
+                Find Certified Agro-Dealer &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: CERTIFIED AGRO-DEALERS -->
+    <section id="tab-dealers" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-stone-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-1">
+              Verified Input Network
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-forest-900">Certified Agro-Dealers & M-Pesa Ordering</h2>
+            <p class="text-sm text-stone-600">Order genuine inputs from vetted stockists and test the M-Pesa STK Push checkout.</p>
+          </div>
+          <input id="dealerSearch" type="text" oninput="renderDealers()" placeholder="Search dealer, town, or input..."
+            class="w-full sm:w-72 px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-forest-700" />
+        </div>
+
+        <div id="dealersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- MODULE 3: HARVEST & QR TRACEABILITY -->
+    <section id="tab-traceability" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Log Harvest Form -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-stone-200 p-5 shadow-sm h-fit">
+          <h2 class="text-lg font-extrabold text-forest-900 mb-1">Log Harvest Batch</h2>
+          <p class="text-xs text-stone-600 mb-4">Creates a traceable batch ID and saves to Firestore when connected.</p>
+
+          <form onsubmit="handleAddHarvest(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Farmer / Cooperative Name</label>
+              <input id="hFarmer" type="text" required placeholder="e.g. Nyansiongo Avocado Group"
+                class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Crop</label>
+                <select id="hCrop" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white">
+                  <option value="Hass Avocado">Hass Avocado</option>
+                  <option value="Arabica Coffee">Arabica Coffee</option>
+                  <option value="Maize">Maize</option>
+                  <option value="Bananas">Bananas</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">County</label>
+                <select id="hCounty" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white">
+                  <option value="Kisii">Kisii</option>
+                  <option value="Nakuru">Nakuru</option>
+                  <option value="Kiambu">Kiambu</option>
+                  <option value="Meru">Meru</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Quantity (kg)</label>
+                <input id="hQty" type="number" min="1" required placeholder="500"
+                  class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Transporter / Rider</label>
+                <input id="hTransporter" type="text" required placeholder="e.g. Boda/Pickup #12"
+                  class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+              </div>
+            </div>
+            <button type="submit"
+              class="w-full py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-bold text-sm transition">
+              + Record Harvest Batch
+            </button>
+          </form>
+        </div>
+
+        <!-- Live Harvest Ledger -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-forest-900">Supply-Chain & Traceability Ledger</h2>
+              <p class="text-xs text-stone-600">Click any batch to view its QR code and dispatch trail.</p>
+            </div>
+            <span id="ledgerCountText" class="text-xs font-semibold text-stone-500"></span>
+          </div>
+          <div id="batchesList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 4: *384*88# USSD SIMULATOR & KCJF JOB IMPACT -->
+    <section id="tab-ussd" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Feature Phone USSD Simulator -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-stone-200 p-5 shadow-sm flex flex-col items-center">
+          <div class="w-full max-w-xs bg-stone-900 text-white rounded-3xl p-4 shadow-xl border-4 border-stone-800 space-y-3">
+            <div class="flex items-center justify-between text-[11px] text-stone-400 px-1">
+              <span>Safaricom KE</span>
+              <span>*384*88#</span>
+              <span>4G</span>
+            </div>
+            <div class="bg-emerald-950/90 border border-emerald-800/60 rounded-2xl p-3.5 min-h-
